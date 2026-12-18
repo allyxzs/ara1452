@@ -1,0 +1,62 @@
+<!DOCTYPE html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>ARA 1452 · Saturn Rings Lab</title><style>
+*{box-sizing:border-box}body{margin:0;font-family:system-ui,-apple-system,"Segoe UI",sans-serif;background:radial-gradient(1000px 600px at 80% -10%,#e7c87322,transparent),#07090f;color:#eef2f7}
+.wrap{max-width:1180px;margin:0 auto;padding:26px 18px 44px}
+header{display:flex;flex-wrap:wrap;gap:14px;align-items:flex-start;justify-content:space-between}
+h1{font-size:clamp(30px,5vw,52px);margin:4px 0;letter-spacing:-.02em}h1 .num{color:#e7c873}
+.slogan{color:#aeb9c8;font-size:18px;margin:0;max-width:640px}
+.langs{display:flex;gap:6px;background:rgba(255,255,255,.06);border:1px solid rgba(255,255,255,.12);padding:5px;border-radius:999px}
+.langs button{border:0;background:transparent;color:#cbd5e1;padding:7px 14px;border-radius:999px;cursor:pointer;font-weight:700}
+.langs button.on{background:#e7c873;color:#111827}
+.grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,340px),1fr));gap:18px;margin-top:22px}
+.card,.stage{position:relative;overflow:hidden;background:linear-gradient(160deg,rgba(255,255,255,.09),rgba(255,255,255,.03));border:1px solid rgba(255,255,255,.13);border-radius:24px;padding:22px;backdrop-filter:blur(10px)}
+.stage-cap{position:absolute;left:18px;bottom:14px;color:#e7c873;font-weight:800;font-size:20px}
+.ring-stage{min-height:360px}.saturn{position:absolute;left:50%;top:44%;width:130px;height:130px;margin:-65px;border-radius:50%;background:radial-gradient(circle at 38% 35%,#fdf3d7,#e7c873 55%,#a16207);box-shadow:0 0 70px rgba(231,200,115,.35)}.rings{position:absolute;left:50%;top:44%;width:340px;height:340px;margin:-170px;border-radius:50%;border:26px solid rgba(231,200,115,.55);outline:8px solid rgba(231,200,115,.25);transform:scaleY(.18);transition:transform .4s;pointer-events:none}.ring-stage input{position:absolute;left:8%;right:8%;bottom:44px;width:84%;accent-color:#e7c873}
+label{display:block;margin:12px 0;color:#cbd5e1;font-size:14px}input,select{display:block;width:100%;margin-top:6px;padding:12px;border-radius:12px;border:1px solid rgba(255,255,255,.18);background:#0b101c;color:#fff;font-size:16px}
+.btns{display:flex;flex-wrap:wrap;gap:10px;margin-top:16px}
+.btn{border:0;border-radius:999px;padding:12px 22px;font-weight:800;cursor:pointer;background:linear-gradient(90deg,#e7c873,#b45309);color:#111827}
+.btn.ghost{background:rgba(255,255,255,.08);color:#e2e8f0;border:1px solid rgba(255,255,255,.16)}
+.rows{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,200px),1fr));gap:12px;margin-top:14px}
+.row{background:rgba(0,0,0,.28);border:1px solid rgba(255,255,255,.09);border-radius:16px;padding:14px}
+.row small{color:#94a3b8;display:block}.row b{font-size:26px;color:#e7c873;word-break:break-word}
+.verdict{margin-top:16px;padding:14px 16px;border-left:4px solid #e7c873;background:rgba(255,255,255,.05);border-radius:0 14px 14px 0;font-size:17px}
+.note{color:#94a3b8;line-height:1.55}footer{color:#64748b;margin-top:22px;font-size:14px}
+</style></head><body><div class="wrap">
+<header><div><h1><span class="num">ARA 1452</span> · <span data-i18n="name"></span></h1><p class="slogan" data-i18n="slogan"></p></div>
+<nav class="langs" aria-label="Language"><button data-lang="en">EN</button><button data-lang="pt">PT</button><button data-lang="es">ES</button></nav></header>
+<div class="grid"><section class="stage ring-stage"><div class="saturn"></div><div class="rings" id="rings"></div><input type="range" id="yearSlider" min="2024" max="2041" step="0.1" value="2026.9" aria-label="year"><div class="stage-cap" id="heroCap">—</div></section>
+<section class="card"><h2 data-i18n="inputsTitle"></h2><label><span data-i18n="in_date"></span><input id="in_date" type="date" value="2026-12-18"></label><label><span data-i18n="in_distance_au"></span><input id="in_distance_au" type="number" value="9.0" step="any"></label>
+<div class="btns"><button class="btn" id="runBtn" data-i18n="run"></button><button class="btn ghost" id="demoBtn" data-i18n="demo"></button></div>
+<p class="note" data-i18n="about"></p><p class="note" data-i18n="note"></p></section>
+<section class="card" style="grid-column:1/-1"><h2 data-i18n="results"></h2><div class="rows" id="rows"></div><div class="verdict" id="verdict"></div></section>
+</div><footer><span data-i18n="localNote"></span> · 127.0.0.1:14520</footer></div>
+<script>
+const I18N = {"en": {"title": "ARA 1452 · Saturn Rings Lab", "name": "Saturn Rings Lab", "slogan": "Tilt the rings, watch them open, close and vanish edge-on.", "about": "Saturn's rings are a geometry lesson that runs on a 29-year clock: wide open, then edge-on and gone, then open the other way. This lab computes the ring opening angle for any date, the apparent ellipse and angular sizes of rings and disc at your chosen distance, and when the next edge-on crossing and widest opening fall.", "note": "Opening angle from Saturn's axial tilt and orbital period only — the real value wobbles a little with Earth's own position. A planning model, not an ephemeris.", "run": "Run", "demo": "Load demo", "results": "Results", "inputsTitle": "Inputs", "localNote": "Runs 100% locally. No data leaves this machine.", "loading": "Computing…", "error": "Could not compute — check the inputs.", "in_date": "Date", "in_distance_au": "Distance to Saturn (AU)", "f_tilt_deg": "Ring opening angle", "f_ellipse_ratio": "Apparent ellipse (minor/major)", "f_ring_diameter_arcsec": "Ring diameter", "f_disc_diameter_arcsec": "Disc diameter", "f_cassini_ratio": "Cassini division (of ring radius)", "f_next_edge_on": "Next edge-on crossing", "f_next_widest": "Next widest opening", "v_edgeon": "Edge-on season: the rings nearly vanish.", "v_opening": "The rings are opening — a fine season building.", "v_wide": "Wide open: Saturn at its most theatrical."}, "pt": {"title": "ARA 1452 · Laboratório dos Anéis de Saturno", "name": "Laboratório dos Anéis de Saturno", "slogan": "Incline os anéis, veja-os abrir, fechar e sumir de perfil.", "about": "Os anéis de Saturno são uma lição de geometria num relógio de 29 anos: bem abertos, depois de perfil e sumidos, depois abertos para o outro lado. Este laboratório calcula o ângulo de abertura dos anéis para qualquer data, a elipse aparente e os tamanhos angulares de anéis e disco na distância escolhida, e quando caem o próximo perfil e a maior abertura.", "note": "Ângulo de abertura só da inclinação axial e do período orbital de Saturno — o valor real oscila um pouco com a posição da Terra. Modelo de planejamento, não efeméride.", "run": "Executar", "demo": "Carregar demo", "results": "Resultados", "inputsTitle": "Entradas", "localNote": "Roda 100% localmente. Nenhum dado sai desta máquina.", "loading": "Calculando…", "error": "Não foi possível calcular — confira as entradas.", "in_date": "Data", "in_distance_au": "Distância até Saturno (UA)", "f_tilt_deg": "Ângulo de abertura dos anéis", "f_ellipse_ratio": "Elipse aparente (menor/maior)", "f_ring_diameter_arcsec": "Diâmetro dos anéis", "f_disc_diameter_arcsec": "Diâmetro do disco", "f_cassini_ratio": "Divisão de Cassini (do raio dos anéis)", "f_next_edge_on": "Próximo perfil (anéis de lado)", "f_next_widest": "Próxima maior abertura", "v_edgeon": "Temporada de perfil: os anéis quase somem.", "v_opening": "Os anéis estão abrindo — uma boa temporada a caminho.", "v_wide": "Bem abertos: Saturno no seu momento mais teatral."}, "es": {"title": "ARA 1452 · Laboratorio de los Anillos de Saturno", "name": "Laboratorio de los Anillos de Saturno", "slogan": "Inclina los anillos, míralos abrirse, cerrarse y desaparecer de perfil.", "about": "Los anillos de Saturno son una lección de geometría en un reloj de 29 años: bien abiertos, luego de perfil e invisibles, luego abiertos hacia el otro lado. Este laboratorio calcula el ángulo de apertura de los anillos para cualquier fecha, la elipse aparente y los tamaños angulares de anillos y disco a la distancia elegida, y cuándo caen el próximo perfil y la mayor apertura.", "note": "Ángulo de apertura solo de la inclinación axial y el período orbital de Saturno: el valor real oscila un poco con la posición de la Tierra. Modelo de planificación, no una efeméride.", "run": "Ejecutar", "demo": "Cargar demo", "results": "Resultados", "inputsTitle": "Entradas", "localNote": "Funciona 100% localmente. Ningún dato sale de esta máquina.", "loading": "Calculando…", "error": "No se pudo calcular: revisa las entradas.", "in_date": "Fecha", "in_distance_au": "Distancia a Saturno (UA)", "f_tilt_deg": "Ángulo de apertura de los anillos", "f_ellipse_ratio": "Elipse aparente (menor/mayor)", "f_ring_diameter_arcsec": "Diámetro de los anillos", "f_disc_diameter_arcsec": "Diámetro del disco", "f_cassini_ratio": "División de Cassini (del radio de los anillos)", "f_next_edge_on": "Próximo perfil (anillos de lado)", "f_next_widest": "Próxima mayor apertura", "v_edgeon": "Temporada de perfil: los anillos casi desaparecen.", "v_opening": "Los anillos se están abriendo: se acerca una buena temporada.", "v_wide": "Bien abiertos: Saturno en su momento más teatral."}};
+const FIELDS = [["tilt_deg", "\u00b0"], ["ellipse_ratio", ""], ["ring_diameter_arcsec", "\u2033"], ["disc_diameter_arcsec", "\u2033"], ["cassini_ratio", ""], ["next_edge_on", ""], ["next_widest", ""]]; const INPUTS = [["date", "date"], ["distance_au", "number"]]; const API = "/api/rings";
+let lang = localStorage.getItem("ara1452-lang") || "en"; if(!I18N[lang]) lang="en";
+let last = null;
+function t(k){return I18N[lang][k]||k}
+function applyLang(){document.documentElement.lang = lang==="pt"?"pt-BR":lang; document.title=t("title");
+ document.querySelectorAll("[data-i18n]").forEach(e=>e.textContent=t(e.dataset.i18n));
+ document.querySelectorAll(".langs button").forEach(b=>b.classList.toggle("on",b.dataset.lang===lang));
+ if(last) render(last);}
+document.querySelectorAll(".langs button").forEach(b=>b.onclick=()=>{lang=b.dataset.lang;localStorage.setItem("ara1452-lang",lang);applyLang();});
+function fmt(v){return typeof v==="number"?(Math.round(v*100)/100).toLocaleString(lang==="en"?"en-US":lang==="pt"?"pt-BR":"es-ES"):String(v??"—")}
+function render(r){last=r;const rows=document.getElementById("rows");rows.innerHTML="";
+ FIELDS.forEach(([k,unit])=>{const d=document.createElement("div");d.className="row";
+  d.innerHTML="<small></small><b></b>";d.querySelector("small").textContent=t("f_"+k);
+  d.querySelector("b").textContent=fmt(r[k])+(unit?" "+unit:"");rows.appendChild(d);});
+ document.getElementById("verdict").textContent=t("v_"+(r.verdict||""));
+ const dot=document.getElementById("heroDot"),cap=document.getElementById("heroCap"); const t=Math.abs(Math.sin((r.tilt_deg||0)*Math.PI/180));document.getElementById("rings").style.transform="scaleY("+Math.max(.03,t)+")";cap.textContent=(r.tilt_deg??"—")+"°"; }
+async function loadDemo(){const r=await fetch("/api/demo");render(await r.json());}
+async function run(){const body={};INPUTS.forEach(([k,typ])=>{const v=document.getElementById("in_"+k).value;body[k]=typ==="number"?parseFloat(v):v;});
+ try{const r=await fetch(API,{method:"POST",headers:{"Content-Type":"application/json"},body:JSON.stringify(body)});
+ if(!r.ok) throw 0; render(await r.json());}catch(e){document.getElementById("verdict").textContent=t("error");}}
+document.getElementById("demoBtn").onclick=loadDemo; document.getElementById("runBtn").onclick=run;
+const slider=document.getElementById("yearSlider");
+if(slider) slider.oninput=()=>{const y=parseFloat(slider.value);const tilt=26.73*Math.sin(2*Math.PI*(y-2025.25)/29.447);
+ document.getElementById("rings").style.transform="scaleY("+Math.max(.03,Math.abs(Math.sin(tilt*Math.PI/180)))+")";
+ document.getElementById("heroCap").textContent=y.toFixed(1)+" · "+tilt.toFixed(1)+"°";};
+applyLang(); loadDemo();
+</script></body></html>
